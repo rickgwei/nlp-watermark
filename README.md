@@ -22,6 +22,30 @@ original:     早晨我打算去买一笼包子。
 watermarked:  早晨我打算去买一屉包子。      # 笼 → 屉 carries one bit
 ```
 
+## Showcase
+
+Screenshots from the built-in web demo (`uv run nlp-watermark demo`; the UI is
+in Chinese):
+
+**Embedding `id:42` into Chinese text** — highlighted words are codebook
+sites; dark marks were rewritten to carry their bit, light marks already
+matched it:
+
+![Embedding a payload into Chinese text in the web demo](docs/demo-embed.png)
+
+**Blind extraction from a fragment** — the first and last sentences were cut
+off, yet the payload comes back with high confidence, alongside the recovered
+copies, bit agreement, and false-positive estimate:
+
+![Extracting the payload from a text fragment](docs/demo-extract.png)
+
+**Watermarking Python source** — identifiers are renamed within their synonym
+groups (`buf`→`buffer`, `msg`→`message`) and comment words are rewritten
+(`init`→`initialize`, `calc`→`calculate`), while the code's behavior is
+unchanged:
+
+![Embedding a payload into Python source](docs/demo-code.png)
+
 ## Features
 
 - **Two carriers, one pipeline** — Chinese text (jieba-segmented synonym

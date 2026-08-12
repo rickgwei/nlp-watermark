@@ -19,6 +19,25 @@
 水印后: 早晨我打算去买一屉包子。      # 笼 → 屉 承载 1 bit
 ```
 
+## 效果预览
+
+内置 Web 演示页截图（`uv run nlp-watermark demo`）：
+
+**向中文文本嵌入 `id:42`**——高亮词为码本位点，深色表示为承载 bit 而改写，
+浅色表示原词恰好已匹配 bit：
+
+![在演示页向中文文本嵌入水印](docs/demo-embed.png)
+
+**从片段盲提取**——去掉首尾各一句后，仍以高置信度还原载荷，并给出副本数 /
+bit 一致率 / 误报概率估计：
+
+![从文本片段盲提取水印](docs/demo-extract.png)
+
+**Python 源码水印**——标识符按同义组改名（`buf`→`buffer`、`msg`→`message`），
+注释词同义改写（`init`→`initialize`、`calc`→`calculate`），代码行为不变：
+
+![向 Python 源码嵌入水印](docs/demo-code.png)
+
 ## 特性
 
 - **任意短文本载荷**：自动转 bit 流，带长度头 + CRC-8 校验（最长 255 字节）
