@@ -30,10 +30,10 @@ pass before a PR.
 The Chinese codebook is curated by hand and correctness depends on it. Before
 proposing additions or removals:
 
-1. Read the **codebook curation discipline** section in
-   [README.zh-CN.md](README.zh-CN.md) — the inclusion criteria and the list of
-   known-rejected words are inherently about Chinese linguistics, so that copy
-   is authoritative.
+1. Read the **codebook curation discipline** in
+   [docs/codebook-guidelines.md](docs/codebook-guidelines.md) — the inclusion
+   criteria and the list of known-rejected words are inherently about Chinese
+   linguistics, so that document (in Chinese) is authoritative.
 2. Open an issue describing the proposed groups before sending a PR.
 3. In the PR, run `uv run nlp-watermark codebook validate` and the full test
    suite.
