@@ -1,5 +1,7 @@
 # nlp-watermark · 语义保持型文本/代码水印
 
+**简体中文** | [English](README.en.md)
+
 [![CI](https://github.com/rickgwei/nlp-watermark/actions/workflows/ci.yml/badge.svg)](https://github.com/rickgwei/nlp-watermark/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.14+](https://img.shields.io/badge/python-3.14%2B-blue.svg)](https://www.python.org/downloads/)

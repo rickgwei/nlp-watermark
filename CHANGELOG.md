@@ -1,33 +1,31 @@
-# Changelog
+# 更新日志
 
-All notable changes to this project will be documented in this file.
+**简体中文** | [English](CHANGELOG.en.md)
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+本项目所有重要变更都会记录在此文件中。
+
+格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
+版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。
 
 ## [Unreleased]
 
 ## [0.1.0] - 2026-08-13
 
-### Added
+### 新增
 
-- Chinese text watermarking via semantic-preserving synonym substitution
-  (jieba-based), with `embed` / `extract` / `analyze` APIs.
-- Python source watermarking via identifier-group renaming and comment synonym
-  rewriting, with `embed_code` / `extract_code` / `analyze_code` APIs.
-- Blind extraction with fragment recovery: phase search, modular folding, and
-  majority vote, plus confidence metrics (copies, bit agreement, false-positive
-  estimate).
-- Length-header + CRC-8 framing for payloads up to 255 bytes.
-- HMAC-SHA256 seed keying: the seed permutes word→bit mappings and whitens the
-  frame bit stream.
-- Mandatory embed-time self-check: every embed re-extracts its own output and
-  compares before returning.
-- `nlp-watermark` CLI with `analyze`, `embed`, `extract`, `codebook`, `demo`,
-  and `code {analyze,embed,extract}` subcommands; `--json` structured output.
-- Local web demo (`nlp-watermark demo`), served on 127.0.0.1 only.
-- Bundled validated codebooks: 50 Chinese synonym groups, 30 identifier groups,
-  and 30 English comment-word groups.
+- 中文文本水印：基于 jieba 的语义保持型同义词替换，提供 `embed` / `extract` /
+  `analyze` API。
+- Python 源码水印：标识符同义组改名 + 注释同义词改写，提供 `embed_code` /
+  `extract_code` / `analyze_code` API。
+- 盲提取与碎片恢复：对齐搜索、模帧长折叠、多数投票，并输出置信度指标
+  （副本数、bit 一致率、误报概率估计）。
+- 长度头 + CRC-8 帧编码，载荷最长 255 字节。
+- HMAC-SHA256 seed 密钥调度：seed 置换「词→bit」映射并对帧 bit 流白化。
+- 强制嵌入自校验：每次嵌入后立即完整提取一遍比对，通过才返回。
+- `nlp-watermark` CLI：`analyze`、`embed`、`extract`、`codebook`、`demo` 及
+  `code {analyze,embed,extract}` 子命令；`--json` 结构化输出。
+- 本地 Web 演示页（`nlp-watermark demo`），仅绑定 127.0.0.1。
+- 内置经校验的码本：50 组中文同义词、30 组标识符、30 组英文注释词。
 
 [Unreleased]: https://github.com/rickgwei/nlp-watermark/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/rickgwei/nlp-watermark/releases/tag/v0.1.0
