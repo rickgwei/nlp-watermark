@@ -1,0 +1,55 @@
+[project]
+name = "nlp-watermark"
+version = "0.1.0"
+description = "Semantic-preserving watermarks for Chinese text and Python source code: synonym substitution and identifier/comment rewriting, blind extraction, fragment recovery, seed-keyed (HMAC)"
+readme = "README.md"
+authors = [
+    { name = "rickgwei" }
+]
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.14"
+dependencies = [
+    "jieba==0.42.1",
+]
+keywords = [
+    "watermark",
+    "watermarking",
+    "steganography",
+    "nlp",
+    "chinese",
+    "jieba",
+    "provenance",
+    "code-watermarking",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Natural Language :: Chinese (Simplified)",
+    "Natural Language :: English",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Security",
+    "Topic :: Text Processing :: Linguistic",
+]
+
+[project.urls]
+Homepage = "https://github.com/rickgwei/nlp-watermark"
+Repository = "https://github.com/rickgwei/nlp-watermark.git"
+Issues = "https://github.com/rickgwei/nlp-watermark/issues"
+Changelog = "https://github.com/rickgwei/nlp-watermark/blob/main/CHANGELOG.md"
+
+[project.scripts]
+nlp-watermark = "nlp_watermark.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.12.3,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

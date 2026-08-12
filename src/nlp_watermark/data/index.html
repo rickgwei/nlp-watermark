@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nlp-watermark · 文本/代码水印演示</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --panel: #ffffff; --ink: #1a1a1a; --muted: #71717a;
+    --line: #e4e4e7; --accent: #0f6b4f; --accent-soft: #e6f2ed;
+    --mark: #ffe9a8; --mark-soft: #f4f0e2; --bad: #b3261e; --bad-soft: #fbebe9;
+    --mid: #92600a; --mid-soft: #fdf3df;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.7 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  header {
+    padding: 20px 28px 14px; border-bottom: 1px solid var(--line);
+    background: var(--panel); display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap;
+  }
+  header h1 { font-size: 19px; margin: 0; }
+  header .env { color: var(--muted); font-size: 12.5px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 22px 20px 60px; }
+  section {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    padding: 18px 20px; margin-bottom: 22px;
+  }
+  section > h2 { font-size: 15px; margin: 0 0 12px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  label { display: block; font-size: 12.5px; color: var(--muted); margin: 10px 0 4px; }
+  textarea, input[type=text] {
+    width: 100%; border: 1px solid var(--line); border-radius: 8px;
+    padding: 9px 11px; font: inherit; background: #fcfcfb; color: inherit;
+  }
+  textarea { min-height: 170px; resize: vertical; }
+  textarea:focus, input:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  button {
+    margin-top: 12px; padding: 8px 22px; font: inherit; font-weight: 600;
+    color: #fff; background: var(--accent); border: 0; border-radius: 8px; cursor: pointer;
+  }
+  button:hover { filter: brightness(1.08); }
+  button.ghost {
+    background: transparent; color: var(--accent); border: 1px solid var(--accent);
+    font-weight: 500; padding: 4px 12px; font-size: 12.5px; margin: 0 0 0 8px;
+  }
+  .capbar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; margin-top: 6px; }
+  .capbar > div { height: 100%; background: var(--accent); width: 0; transition: width .25s; }
+  .capbar.short > div { background: var(--bad); }
+  .capnote { font-size: 12.5px; color: var(--muted); margin-top: 5px; }
+  .rendered {
+    border: 1px solid var(--line); border-radius: 8px; background: #fcfcfb;
+    padding: 12px 14px; min-height: 170px; white-space: pre-wrap; word-break: break-all;
+  }
+  mark { background: var(--mark); border-radius: 3px; padding: 0 1px; cursor: help; }
+  mark.same { background: var(--mark-soft); }
+  .badge {
+    display: inline-block; padding: 2px 12px; border-radius: 999px;
+    font-size: 13px; font-weight: 600;
+  }
+  .badge.high { background: var(--accent-soft); color: var(--accent); }
+  .badge.mid  { background: var(--mid-soft); color: var(--mid); }
+  .badge.low  { background: var(--line); color: var(--muted); }
+  .badge.fail { background: var(--bad-soft); color: var(--bad); }
+  .stats { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 10px; font-size: 13px; }
+  .stats b { font-size: 16px; font-weight: 650; display: block; }
+  .stats span { color: var(--muted); font-size: 12px; }
+  .payload-out {
+    font-size: 17px; font-weight: 650; margin: 8px 0 2px; word-break: break-all;
+  }
+  .msg { color: var(--bad); font-size: 13px; margin-top: 8px; white-space: pre-wrap; }
+  .hint { color: var(--muted); font-size: 12.5px; margin: 2px 0 0; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding-bottom: 30px; }
+  .mode-tabs { display: inline-flex; gap: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .mode-tabs label {
+    display: inline-block; margin: 0; padding: 4px 14px; font-size: 13px;
+    color: var(--muted); cursor: pointer; user-select: none; background: var(--panel);
+  }
+  .mode-tabs input { display: none; }
+  .mode-tabs label:has(input:checked) { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  body.code-mode textarea, body.code-mode .rendered {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>nlp-watermark · 语义保持型文本/代码水印</h1>
+  <span class="mode-tabs" id="mode-tabs">
+    <label><input type="radio" name="mode" value="text" checked> 中文文本</label>
+    <label><input type="radio" name="mode" value="code"> Python 代码</label>
+  </span>
+  <span class="env" id="env">加载中…</span>
+</header>
+<main>
+  <section>
+    <h2>① 嵌入水印</h2>
+    <div class="grid">
+      <div>
+        <label>原文（输入后自动分析容量）</label>
+        <textarea id="src" placeholder="粘贴一段中文文本…"></textarea>
+        <div class="capbar" id="capbar"><div></div></div>
+        <div class="capnote" id="capnote">容量：—</div>
+        <label>水印载荷（任意短文本，如用户 ID / 版权声明）</label>
+        <input type="text" id="payload" value="id:42">
+        <label>seed（密钥——提取端必须一致）</label>
+        <input type="text" id="seed" value="">
+        <button id="btn-embed">嵌入</button>
+        <div class="msg" id="embed-msg"></div>
+      </div>
+      <div>
+        <label>水印文本（<mark>深色</mark>=已改词、<mark class="same">浅色</mark>=位点未改；悬停看详情）
+          <button class="ghost" id="btn-copy">复制</button>
+          <button class="ghost" id="btn-to-extract">填入提取区 ↓</button>
+        </label>
+        <div class="rendered" id="out"></div>
+        <div class="stats" id="embed-stats"></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>② 提取水印（支持粘贴片段）</h2>
+    <div class="grid">
+      <div>
+        <label>待检测文本（可以只粘贴水印文本的一部分）</label>
+        <textarea id="probe" placeholder="粘贴完整或部分文本…"></textarea>
+        <label>seed</label>
+        <input type="text" id="seed2" value="">
+        <button id="btn-extract">提取</button>
+      </div>
+      <div>
+        <label>提取结果</label>
+        <div id="ex-result">
+          <span class="badge low" id="ex-badge">待检测</span>
+          <div class="payload-out" id="ex-payload"></div>
+          <div class="stats" id="ex-stats"></div>
+          <div class="msg" id="ex-msg"></div>
+          <p class="hint" id="ex-hint"></p>
+        </div>
+        <label style="margin-top:14px">读取的位点</label>
+        <div class="rendered" id="ex-rendered"></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>nlp-watermark demo · 同义词替换水印 · 仅本机服务（127.0.0.1）</footer>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const mode = () => document.querySelector('input[name="mode"]:checked').value;
+const post = (url, body) =>
+  fetch(url, { method: "POST", headers: { "Content-Type": "application/json" },
+               body: JSON.stringify({ ...body, mode: mode() }) }).then(r => r.json());
+const utf8len = s => new TextEncoder().encode(s).length;
+const fmtFp = x => x >= 0.01 ? x.toFixed(2) : x.toExponential(1);
+
+let serverInfo = null;
+function renderEnv() {
+  if (!serverInfo) return;
+  const info = serverInfo;
+  $("env").textContent = mode() === "code"
+    ? `代码码本 ${info.code_codebook.name} v${info.code_codebook.version}（标识符 ${info.code_codebook.identifier_groups} 组 + 英文注释 ${info.code_codebook.comment_en_groups} 组 + 中文 ${info.groups} 组）· 缺省 seed "${info.default_seed}"`
+    : `码本 ${info.name} v${info.version}（${info.groups} 组）· jieba ${info.jieba_version} · 缺省 seed "${info.default_seed}"`;
+}
+fetch("/api/info").then(r => r.json()).then(info => {
+  serverInfo = info;
+  renderEnv();
+  $("seed").placeholder = info.default_seed;
+  $("seed2").placeholder = info.default_seed;
+});
+
+$("mode-tabs").addEventListener("change", () => {
+  document.body.classList.toggle("code-mode", mode() === "code");
+  $("src").placeholder = mode() === "code"
+    ? "粘贴一段 Python 源码（变量名与注释承载水印）…" : "粘贴一段中文文本…";
+  renderEnv();
+  refreshCapacity();
+});
+
+/* ---- 容量分析（防抖） ---- */
+let capTimer = null, lastCapacity = 0;
+function refreshCapacity() {
+  clearTimeout(capTimer);
+  capTimer = setTimeout(async () => {
+    const text = $("src").value;
+    if (!text.trim()) { $("capnote").textContent = "容量：—"; setBar(0, false); return; }
+    const r = await post("/api/analyze", { text });
+    if (!r.ok) return;
+    lastCapacity = r.capacity_bits;
+    updateCapNote();
+  }, 350);
+}
+function updateCapNote() {
+  const need = (utf8len($("payload").value) + 2) * 8;
+  const cap = lastCapacity;
+  const copies = cap / need;
+  $("capnote").textContent =
+    `容量 ${cap} bit ｜ 该载荷帧长 ${need} bit ｜ ` +
+    (copies >= 1 ? `可嵌入约 ${copies.toFixed(2)} 个副本` : `不足（还差 ${need - cap} bit，请加长文本或缩短载荷）`);
+  setBar(Math.min(1, cap / need), copies < 1);
+}
+function setBar(frac, short) {
+  const bar = $("capbar");
+  bar.classList.toggle("short", short);
+  bar.firstElementChild.style.width = (frac * 100) + "%";
+}
+$("src").addEventListener("input", refreshCapacity);
+$("payload").addEventListener("input", () => { updateCapNote(); });
+
+/* ---- 高亮渲染：按位点 span 切片，textContent 防注入 ---- */
+function renderMarked(el, text, sites, spanKey) {
+  el.textContent = "";
+  let pos = 0;
+  for (const s of sites) {
+    const [lo, hi] = s[spanKey];
+    if (lo > pos) el.appendChild(document.createTextNode(text.slice(pos, lo)));
+    const m = document.createElement("mark");
+    m.textContent = text.slice(lo, hi);
+    if (s.original === s.chosen) m.classList.add("same");
+    m.title = `组 ${s.group_id}：${s.original} → ${s.chosen}` +
+              (s.bits != null ? `（bit ${s.bits}）` : "");
+    el.appendChild(m);
+    pos = hi;
+  }
+  el.appendChild(document.createTextNode(text.slice(pos)));
+}
+
+/* ---- 嵌入 ---- */
+$("btn-embed").addEventListener("click", async () => {
+  $("embed-msg").textContent = "";
+  $("embed-stats").textContent = "";
+  const r = await post("/api/embed", {
+    text: $("src").value, payload: $("payload").value,
+    seed: $("seed").value || undefined,
+  });
+  if (!r.ok) {
+    $("out").textContent = "";
+    $("embed-msg").textContent = r.error.message;
+    return;
+  }
+  renderMarked($("out"), r.text, r.sites, "span_out");
+  const changed = r.sites.filter(s => s.original !== s.chosen).length;
+  $("embed-stats").innerHTML =
+    stat(r.capacity_bits + " bit", "容量") +
+    stat(r.frame_bits + " bit", "帧长") +
+    stat(r.copies_embedded.toFixed(2), "嵌入副本") +
+    stat(changed + "/" + r.sites.length, "改动位点");
+  window._wmText = r.text;
+});
+const stat = (v, k) => `<div><b>${v}</b><span>${k}</span></div>`;
+
+$("btn-copy").addEventListener("click", () => {
+  if (window._wmText) navigator.clipboard.writeText(window._wmText);
+});
+$("btn-to-extract").addEventListener("click", () => {
+  if (window._wmText) {
+    $("probe").value = window._wmText;
+    $("seed2").value = $("seed").value;
+  }
+});
+
+/* ---- 提取 ---- */
+$("btn-extract").addEventListener("click", async () => {
+  const badge = $("ex-badge");
+  $("ex-payload").textContent = ""; $("ex-stats").textContent = "";
+  $("ex-msg").textContent = ""; $("ex-hint").textContent = "";
+  $("ex-rendered").textContent = "";
+  const text = $("probe").value;
+  const r = await post("/api/extract", { text, seed: $("seed2").value || undefined });
+  if (!r.ok) {
+    badge.className = "badge fail"; badge.textContent = "未检出水印";
+    $("ex-msg").textContent = r.error.message;
+    if (r.error.bits_found > 0)
+      $("ex-hint").textContent =
+        `该片段找到 ${r.error.sites_found} 个位点（${r.error.bits_found} bit）。` +
+        `片段位点 bit 数不小于帧长时才可恢复。`;
+    return;
+  }
+  const cls = r.confidence === "高" ? "high" : r.confidence === "中" ? "mid" : "low";
+  badge.className = "badge " + cls;
+  badge.textContent = `校验通过 · 置信度${r.confidence}`;
+  $("ex-payload").textContent = r.payload === "" ? "（空载荷：纯存在性标记）" : r.payload;
+  $("ex-stats").innerHTML =
+    stat(r.copies.toFixed(2), "副本数") +
+    stat((r.agreement * 100).toFixed(1) + "%", "bit 一致率") +
+    stat(fmtFp(r.fp_estimate), "误报概率估计") +
+    stat(r.sites_read.length, "读取位点");
+  renderMarked($("ex-rendered"), text, r.sites_read, "span_in");
+});
+</script>
+</body>
+</html>
